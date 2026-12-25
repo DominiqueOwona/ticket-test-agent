@@ -1,0 +1,23 @@
+{
+  "name": "ticket-test-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ein Claude-Code-Agent liest ein Ticket, schreibt einen Playwright-Test und wird mit absichtlich eingebauten Fehlern geprüft",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "app": "node app/server.ts",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "fehler:nachweis": "node auswertung/nachweis.ts",
+    "auswertung": "node auswertung/auswerten.ts",
+    "agent": "node agent/ablauf.ts lauf",
+    "agent:vorbereiten": "node agent/ablauf.ts vorbereiten",
+    "agent:uebernehmen": "node agent/ablauf.ts uebernehmen"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

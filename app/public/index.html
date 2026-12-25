@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fristenbuch</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<header>
+  <h1>Fristenbuch</h1>
+  <label>Rolle
+    <select id="rolle" data-testid="rolle"><option>Sachbearbeitung</option><option>Leitung</option></select>
+  </label>
+</header>
+<main>
+  <section aria-labelledby="t-frist">
+    <h2 id="t-frist">Frist berechnen</h2>
+    <form id="frist-form" novalidate>
+      <label>Zustellung <input type="date" name="zustellung" data-testid="frist-zustellung"></label>
+      <label>Frist in Tagen <input type="number" name="tage" data-testid="frist-tage"></label>
+      <button data-testid="frist-berechnen">Berechnen</button>
+    </form>
+    <p class="ok" data-testid="frist-ergebnis"></p>
+    <p class="fehler" role="alert" data-testid="frist-fehler"></p>
+  </section>
+  <section aria-labelledby="t-neu">
+    <h2 id="t-neu">Dossier erfassen</h2>
+    <form id="neu-form" novalidate>
+      <label>Nummer <input name="nummer" placeholder="2026-001" data-testid="neu-nummer"></label>
+      <label>Titel <input name="titel" data-testid="neu-titel"></label>
+      <button data-testid="neu-speichern">Speichern</button>
+    </form>
+    <p class="fehler" role="alert" data-testid="neu-fehler"></p>
+  </section>
+  <section aria-labelledby="t-liste">
+    <h2 id="t-liste">Dossiers</h2>
+    <form id="such-form">
+      <label>Suche <input name="suche" data-testid="suche"></label>
+      <label>Status
+        <select name="status" data-testid="filter-status">
+          <option value="">Alle</option><option>Offen</option><option>In Arbeit</option><option>Abgeschlossen</option>
+        </select>
+      </label>
+      <button data-testid="suchen">Suchen</button>
+    </form>
+    <p data-testid="treffer"></p>
+    <table>
+      <thead><tr><th>Nummer</th><th>Titel</th><th>Status</th><th></th></tr></thead>
+      <tbody id="liste"></tbody>
+    </table>
+    <p data-testid="liste-leer" id="leer" hidden>Keine Dossiers gefunden.</p>
+  </section>
+  <section aria-labelledby="t-detail" id="detail" data-testid="detail" hidden>
+    <h2 id="t-detail"></h2>
+    <p>Status: <strong data-testid="detail-status"></strong></p>
+    <form id="status-form" novalidate>
+      <label>Neuer Status
+        <select name="status" data-testid="status-neu">
+          <option>Offen</option><option>In Arbeit</option><option>Abgeschlossen</option>
+        </select>
+      </label>
+      <label>Begründung <input name="grund" data-testid="status-grund"></label>
+      <button data-testid="status-aendern">Status ändern</button>
+    </form>
+    <p class="fehler" role="alert" data-testid="status-fehler"></p>
+    <h3>Verlauf</h3>
+    <ol id="verlauf" data-testid="verlauf"></ol>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

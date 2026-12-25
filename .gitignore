@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+playwright-report/
+.arbeitsraum/
+GUIDE_explication.md
+.claude/settings.local.json
