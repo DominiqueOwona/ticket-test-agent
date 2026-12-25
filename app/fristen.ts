@@ -32,13 +32,21 @@ export function fristBerechnen(zustellung: unknown, tage: unknown): { ablauf: st
     throw new Ablehnung('Die Frist muss zwischen 1 und 90 Tagen liegen.');
   }
 
-  const regulaer = plusTage(start, fehlerAktiv('F01') ? tage - 1 : tage);
+  const istFrei = (d: Date): boolean =>
+    istWochenende(d) || (istFeiertag(d) && !(fehlerAktiv('F21') && d.getUTCFullYear() !== start.getUTCFullYear()));
+
+  let beginn = start;
+  if (fehlerAktiv('F23')) {
+    while (istFrei(beginn)) beginn = plusTage(beginn, 1);
+  }
+  const regulaer = plusTage(beginn, fehlerAktiv('F01') ? tage - 1 : tage);
   let ende = regulaer;
   if (fehlerAktiv('F04')) {
     while (istWochenende(ende)) ende = plusTage(ende, 1);
     while (istFeiertag(ende)) ende = plusTage(ende, 1);
   } else {
-    while (istWochenende(ende) || istFeiertag(ende)) ende = plusTage(ende, 1);
+    while (istFrei(ende)) ende = plusTage(ende, 1);
   }
-  return { ablauf: alsText(ende), verschoben: ende.getTime() !== regulaer.getTime() };
+  const verschoben = fehlerAktiv('F22') ? istWochenende(regulaer) : ende.getTime() !== regulaer.getTime();
+  return { ablauf: alsText(ende), verschoben };
 }

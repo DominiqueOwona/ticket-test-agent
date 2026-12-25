@@ -54,3 +54,39 @@ test('F17', async ({ request }) => { expect((await suchen(request, 'überb')).tr
 test('F18', async ({ request }) => { expect((await suchen(request, 'miet', 'Offen')).dossiers).toEqual([]); });
 test('F19', async ({ request }) => { expect((await suchen(request, 'miet')).treffer).toBe(2); });
 test('F20', async ({ request }) => { expect((await suchen(request, ' miet ')).dossiers).toHaveLength(2); });
+
+test('F21', async ({ request }) => { expect((await frist(request, '2026-12-22', 10)).ablauf).toBe('2027-01-04'); });
+test('F22', async ({ request }) => { expect((await frist(request, '2025-12-22', 10)).verschoben).toBe(true); });
+test('F23', async ({ request }) => { expect((await frist(request, '2026-03-07', 10)).ablauf).toBe('2026-03-17'); });
+test('F24', async ({ request }) => {
+  await erfassen(request, '2026-010', 'Testdossier');
+  expect((await erfassen(request, '2026-010', 'Zweites Dossier')).status()).toBe(422);
+});
+test('F25', async ({ request }) => { expect((await erfassen(request, '2026-010', 'ä'.repeat(80))).status()).toBe(201); });
+test('F26', async ({ request }) => {
+  await erfassen(request, '2025-010', 'Testdossier');
+  expect((await suchen(request, '')).dossiers[0].nummer).toBe('2025-010');
+});
+test('F27', async ({ page, baseURL }) => {
+  await page.goto('/');
+  await page.context().addCookies([{ name: 'rolle', value: 'Leitung', url: baseURL! }]);
+  expect((await status(page.request, '2026-003', 'Offen')).status()).toBe(422);
+});
+test('F28', async ({ page, baseURL }) => {
+  await page.goto('/');
+  await page.context().addCookies([{ name: 'rolle', value: 'Leitung', url: baseURL! }]);
+  await status(page.request, '2026-003', 'In Arbeit');
+  expect((await status(page.request, '2026-003', 'Abgeschlossen', 'kurz')).status()).toBe(422);
+});
+test('F29', async ({ request }) => {
+  await status(request, '2026-002', 'Abgeschlossen', 'Ausreichend lang');
+  await status(request, '2026-002', 'Offen');
+  expect((await (await request.get('/api/dossiers/2026-002')).json()).verlauf).toHaveLength(1);
+});
+test('F30', async ({ request }) => { expect((await suchen(request, '.')).treffer).toBe(0); });
+test('F31', async ({ request }) => { expect((await suchen(request, '2026-00', 'Offen')).dossiers).toHaveLength(2); });
+test('F32', async ({ request }) => {
+  await suchen(request, '', 'Offen');
+  await status(request, '2026-001', 'In Arbeit');
+  expect((await suchen(request, '', 'Offen')).treffer).toBe(1);
+});
