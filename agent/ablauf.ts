@@ -27,7 +27,7 @@ if (!/^T-\d{3}$/.test(ticket) || !existsSync(join(WURZEL, 'tickets', `${ticket}.
   process.exit(2);
 }
 const lauf = opt.befund ? `${ticket}-befund` : ticket;
-const raum = resolve(process.env.ARBEITSRAUM ?? join(tmpdir(), 'ticket-test-agent'), lauf);
+const raum = resolve(process.env.ARBEITSRAUM ?? join(tmpdir(), 'ticket-test-agent'), opt.befund ? `${ticket}-2` : ticket);  // Der Ordnername verrät dem Agenten nichts.
 const basisUrl = `http://127.0.0.1:${opt.port}`;
 
 function vorbereiten(): void {
@@ -72,7 +72,7 @@ function nachstellen(spec: string, fehler: string): { gruen: boolean; ausgabe: s
   mkdirSync(ordner, { recursive: true });
   cpSync(spec, join(ordner, `${ticket}.spec.ts`));
   const cli = join(WURZEL, 'node_modules', '@playwright', 'test', 'cli.js');
-  const p = spawnSync(process.execPath, [cli, 'test', '--repeat-each=3', '--reporter=line', '--trace=off', `--output=${ordner}-spuren`], {
+  const p = spawnSync(process.execPath, [cli, 'test', '--repeat-each=3', '--reporter=list', '--trace=off', `--output=${ordner}-spuren`], {
     cwd: WURZEL,
     encoding: 'utf8',
     env: { ...process.env, TESTORDNER: ordner, FEHLER: fehler, PORT: String(Number(opt.port) + 50), BASIS_URL: '' },
@@ -89,13 +89,22 @@ function uebernehmen(): void {
   const code = readFileSync(spec, 'utf8');
   const bericht = readFileSync(join(berichte, 'bericht.md'), 'utf8');
   const regeln = [...readFileSync(join(WURZEL, 'tickets', `${ticket}.md`), 'utf8').matchAll(/\*\*(R\d+)\*\*/g)].map((m) => m[1]!);
-  const ohneTest = regeln.filter((r) => !code.includes(`${ticket} ${r}:`));
-  pruefen(ohneTest.length === 0, `Jede Regel hat einen Test${ohneTest.length ? `, ausser ${ohneTest.join(', ')}` : ''}`);
   pruefen(!/\.(skip|only|fixme|fail)\(|waitForTimeout/.test(code), 'Kein skip, only, fixme, fail oder waitForTimeout');
   const abschnitte = ['Ticket gelesen', 'Risiken', 'Testfälle und Daten', 'Ergebnis', 'Abweichungen', 'Offene Fragen', 'Nicht getestet'];
   const fehlend = abschnitte.filter((a) => !bericht.includes(`## ${a}`));
   pruefen(fehlend.length === 0, `Bericht vollständig${fehlend.length ? `, es fehlt: ${fehlend.join(', ')}` : ''}`);
+  const kopie = join(WURZEL, 'test-results', 'nachkontrolle', `${lauf}.typen.ts`);
+  mkdirSync(join(WURZEL, 'test-results', 'nachkontrolle'), { recursive: true });
+  cpSync(spec, kopie);
+  const typen = spawnSync(process.execPath, [join(WURZEL, 'node_modules', 'typescript', 'bin', 'tsc'), '--noEmit', '--strict',
+    '--noUncheckedIndexedAccess', '--skipLibCheck', '--target', 'es2023', '--module', 'nodenext', '--moduleResolution', 'nodenext',
+    '--types', 'node', kopie], { cwd: WURZEL, encoding: 'utf8' });
+  pruefen(typen.status === 0, 'TypeScript-Typen stimmen');
+  if (typen.status !== 0) console.log(typen.stdout);
   const korrekt = nachstellen(spec, '');
+  // Massgebend sind die Titel aus dem Lauf: Im Code können sie zusammengesetzt sein.
+  const ohneTest = regeln.filter((r) => !korrekt.ausgabe.includes(`${ticket} ${r}:`));
+  pruefen(ohneTest.length === 0, `Jede Regel hat einen Test${ohneTest.length ? `, ausser ${ohneTest.join(', ')}` : ''}`);
   pruefen(korrekt.gruen, 'Gegen die korrekte App dreimal grün');
   if (!korrekt.gruen) console.log(korrekt.ausgabe);
   if (opt.befund) pruefen(!nachstellen(spec, opt.befund).gruen, `Gegen die App mit ${opt.befund} rot (Erwartung nicht angepasst)`);
@@ -107,7 +116,9 @@ function uebernehmen(): void {
 
   const ziel = join(WURZEL, 'berichte', lauf);
   mkdirSync(ziel, { recursive: true });
-  cpSync(berichte, ziel, { recursive: true });
+  cpSync(berichte, ziel, { recursive: true, filter: (pfad) => !pfad.endsWith('entwurf.ts') });
+  const entwurf = join(berichte, 'entwurf.ts');
+  if (!opt.befund && existsSync(entwurf)) cpSync(entwurf, join(WURZEL, 'auswertung', 'entwurf', `${ticket}.spec.ts`));
   writeFileSync(join(ziel, 'nachkontrolle.md'), text);
   // Befund-Läufe gehören nicht zur Testsuite: Sie zeigen nur, wie der Agent eine Abweichung meldet.
   cpSync(spec, opt.befund ? join(ziel, 'test.ts') : join(WURZEL, 'tests', 'agent', `${ticket}.spec.ts`));

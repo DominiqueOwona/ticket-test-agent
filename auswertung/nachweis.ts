@@ -1,5 +1,4 @@
-/** Prüft den Fehlerkatalog: Jeder Fehler macht seinen eigenen Nachweis rot, ohne Fehler ist alles grün.
- *  Weitere rote Nachweise sind erlaubt: Wer Sonntage falsch behandelt, rechnet auch andere Fristen falsch. */
+/** Prüft den Fehlerkatalog: Jeder Fehler macht seinen eigenen Nachweis rot, ohne Fehler ist alles grün. */
 import { KATALOG } from '../fehler/katalog.ts';
 import { messen } from './playwright.ts';
 
@@ -9,14 +8,10 @@ const melden = (ok: boolean, text: string): void => {
   console.log(`${ok ? 'ok    ' : 'FEHLER'} ${text}`);
 };
 
-const tests = await messen('./fehler');
-const roteTitel = (variante: string): string[] =>
-  tests.filter((t) => t.variante === variante && !t.bestanden).map((t) => t.titel);
-
-melden(new Set(tests.map((t) => t.titel)).size === KATALOG.length && roteTitel('ohne').length === 0,
-  `ohne Fehler: alle ${KATALOG.length} Nachweise dreimal grün`);
+const { ohne, mit } = await messen('./fehler', (f) => ['--grep', f.id]);
+melden(ohne.rot.length === 0 && ohne.alle.length === 3 * KATALOG.length, `ohne Fehler: alle ${KATALOG.length} Nachweise dreimal grün`);
 for (const f of KATALOG) {
-  const rot = roteTitel(f.id);
-  melden(rot.includes(f.id), `${f.id} ${f.beschreibung} (rot: ${rot.join(', ') || 'keiner'})`);
+  const lauf = mit.get(f.id)!;
+  melden(lauf.alle.length === 1 && lauf.rot[0] === f.id, `${f.id} ${f.beschreibung}`);
 }
 process.exit(inOrdnung ? 0 : 1);

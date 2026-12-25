@@ -1,0 +1,296 @@
+{
+  "name": "entwurf",
+  "tests": 114,
+  "gefunden": 27,
+  "gesamt": 32,
+  "ergebnisse": [
+    {
+      "id": "F01",
+      "ticket": "T-101",
+      "regel": "R1",
+      "beschreibung": "Der Tag der Zustellung wird mitgezählt",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R1: 1 Tag: Folgetag (2026-03-02 + 1)"
+    },
+    {
+      "id": "F02",
+      "ticket": "T-101",
+      "regel": "R2",
+      "beschreibung": "Samstag wird verschoben, Sonntag nicht",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R2: Samstag auf Montag (2026-03-02 + 5)"
+    },
+    {
+      "id": "F03",
+      "ticket": "T-101",
+      "regel": "R3",
+      "beschreibung": "Der 2. Januar fehlt in der Feiertagsliste",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R3: 1. Januar (Donnerstag), danach 2. Januar und Wochenende (2025-12-31 + 1)"
+    },
+    {
+      "id": "F04",
+      "ticket": "T-101",
+      "regel": "R4",
+      "beschreibung": "Nach einem Feiertag wird das Wochenende nicht erneut geprüft",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R3: 1. Januar (Donnerstag), danach 2. Januar und Wochenende (2025-12-31 + 1)"
+    },
+    {
+      "id": "F05",
+      "ticket": "T-101",
+      "regel": "R5",
+      "beschreibung": "90 Tage werden abgelehnt (Grenzwert)",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R5: 90 Tage sind erlaubt (2026-03-03 + 90)"
+    },
+    {
+      "id": "F06",
+      "ticket": "T-102",
+      "regel": "R1",
+      "beschreibung": "Zusätzliche Zeichen nach der Nummer werden akzeptiert",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R1: Nummer abgelehnt (Laufnummer vierstellig)"
+    },
+    {
+      "id": "F07",
+      "ticket": "T-102",
+      "regel": "R2",
+      "beschreibung": "Eine Nummer kann doppelt vergeben werden",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R2: vorhandene Nummer wird abgelehnt, das bestehende Dossier bleibt unverändert"
+    },
+    {
+      "id": "F08",
+      "ticket": "T-102",
+      "regel": "R3",
+      "beschreibung": "Leerzeichen am Rand zählen zur Titellänge",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R3: Titel angenommen (80 Zeichen plus Randleerzeichen)"
+    },
+    {
+      "id": "F09",
+      "ticket": "T-102",
+      "regel": "R3",
+      "beschreibung": "Ein Titel mit 81 Zeichen wird akzeptiert (Grenzwert)",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R3: Titel abgelehnt (81 Zeichen)"
+    },
+    {
+      "id": "F10",
+      "ticket": "T-102",
+      "regel": "R4",
+      "beschreibung": "Neue Dossiers stehen am Ende statt zuoberst",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R1: gültige Nummer im Format JJJJ-NNN wird angenommen"
+    },
+    {
+      "id": "F11",
+      "ticket": "T-102",
+      "regel": "R5",
+      "beschreibung": "Das neue Dossier ist nach dem Neuladen verschwunden",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R2: soeben erfasste Nummer ist beim zweiten Mal vergeben"
+    },
+    {
+      "id": "F12",
+      "ticket": "T-103",
+      "regel": "R1",
+      "beschreibung": "Offen kann direkt abgeschlossen werden",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R1: Offen → Abgeschlossen wird in der Oberfläche abgelehnt"
+    },
+    {
+      "id": "F13",
+      "ticket": "T-103",
+      "regel": "R2",
+      "beschreibung": "Eine Begründung unter 10 Zeichen genügt",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R2: Abschliessen mit Begründung 9 Zeichen wird in der Oberfläche abgelehnt"
+    },
+    {
+      "id": "F14",
+      "ticket": "T-103",
+      "regel": "R3",
+      "beschreibung": "Die Schnittstelle prüft die Rolle beim Wiedereröffnen nicht",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R3: Sachbearbeitung darf an der Schnittstelle nicht wieder öffnen"
+    },
+    {
+      "id": "F15",
+      "ticket": "T-103",
+      "regel": "R4",
+      "beschreibung": "Die Begründung fehlt im Verlauf",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R4: Verlauf in der Oberfläche zeigt alten und neuen Status, Rolle und Begründung"
+    },
+    {
+      "id": "F16",
+      "ticket": "T-103",
+      "regel": "R5",
+      "beschreibung": "Abgelehnte Änderungen erscheinen trotzdem im Verlauf",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R1: Offen → Abgeschlossen wird von der Schnittstelle abgelehnt, auch für die Leitung"
+    },
+    {
+      "id": "F17",
+      "ticket": "T-104",
+      "regel": "R1",
+      "beschreibung": "Gross-/Kleinschreibung wird bei Umlauten beachtet",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-104 R1: kleiner Umlaut findet grossen («über»)"
+    },
+    {
+      "id": "F18",
+      "ticket": "T-104",
+      "regel": "R2",
+      "beschreibung": "Bei einer Suche wird der Statusfilter ignoriert",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-104 R2: Suche «strasse» mit Status Offen"
+    },
+    {
+      "id": "F19",
+      "ticket": "T-104",
+      "regel": "R3",
+      "beschreibung": "Die Trefferzahl zeigt alle Dossiers statt der gefundenen",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-104 R1: Teil der Nummer («004»)"
+    },
+    {
+      "id": "F20",
+      "ticket": "T-104",
+      "regel": "R4",
+      "beschreibung": "Leerzeichen am Rand der Suche werden nicht entfernt",
+      "serie": 1,
+      "gefunden": true,
+      "bemerktDurch": "T-104 R4: Leerzeichen am Anfang («   Parkplatz»)"
+    },
+    {
+      "id": "F21",
+      "ticket": "T-101",
+      "regel": "R3",
+      "beschreibung": "Feiertage im Folgejahr der Zustellung werden nicht erkannt",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R3: 1. Januar (Donnerstag), danach 2. Januar und Wochenende (2025-12-31 + 1)"
+    },
+    {
+      "id": "F22",
+      "ticket": "T-101",
+      "regel": "R4",
+      "beschreibung": "Eine Verschiebung wegen eines Feiertags unter der Woche wird nicht gekennzeichnet",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R3: 1. Januar (Donnerstag), danach 2. Januar und Wochenende (2025-12-31 + 1)"
+    },
+    {
+      "id": "F23",
+      "ticket": "T-101",
+      "regel": "R1",
+      "beschreibung": "Bei Zustellung an einem arbeitsfreien Tag beginnt die Zählung zu spät",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-101 R3: 2. Januar (Freitag) (2026-01-01 + 1)"
+    },
+    {
+      "id": "F24",
+      "ticket": "T-102",
+      "regel": "R2",
+      "beschreibung": "Eine neu erfasste Nummer kann ein zweites Mal vergeben werden",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R2: soeben erfasste Nummer ist beim zweiten Mal vergeben"
+    },
+    {
+      "id": "F25",
+      "ticket": "T-102",
+      "regel": "R3",
+      "beschreibung": "Die Titellänge wird in Bytes gezählt, Umlaute zählen doppelt",
+      "serie": 2,
+      "gefunden": false,
+      "bemerktDurch": null
+    },
+    {
+      "id": "F26",
+      "ticket": "T-102",
+      "regel": "R4",
+      "beschreibung": "Ein neues Dossier mit tieferer Nummer steht nicht zuoberst",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-102 R4: neues Dossier steht zuoberst, auch mit tieferer Nummer als der Bestand"
+    },
+    {
+      "id": "F27",
+      "ticket": "T-103",
+      "regel": "R1",
+      "beschreibung": "Die Leitung kann ein abgeschlossenes Dossier direkt auf «Offen» setzen",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-103 R1: Abgeschlossen → Offen überspringt einen Schritt und wird abgelehnt"
+    },
+    {
+      "id": "F28",
+      "ticket": "T-103",
+      "regel": "R2",
+      "beschreibung": "Nach einem Wiedereröffnen lässt sich ohne genügende Begründung abschliessen",
+      "serie": 2,
+      "gefunden": false,
+      "bemerktDurch": null
+    },
+    {
+      "id": "F29",
+      "ticket": "T-103",
+      "regel": "R5",
+      "beschreibung": "Eine abgelehnte Änderung löscht den letzten Eintrag im Verlauf",
+      "serie": 2,
+      "gefunden": false,
+      "bemerktDurch": null
+    },
+    {
+      "id": "F30",
+      "ticket": "T-104",
+      "regel": "R1",
+      "beschreibung": "Sonderzeichen im Suchbegriff werden als Suchmuster gedeutet",
+      "serie": 2,
+      "gefunden": false,
+      "bemerktDurch": null
+    },
+    {
+      "id": "F31",
+      "ticket": "T-104",
+      "regel": "R2",
+      "beschreibung": "Bei Treffern über die Nummer wirkt der Statusfilter nicht",
+      "serie": 2,
+      "gefunden": true,
+      "bemerktDurch": "T-104 R2: Suche «002» mit Status Offen"
+    },
+    {
+      "id": "F32",
+      "ticket": "T-104",
+      "regel": "R3",
+      "beschreibung": "Nach einer Statusänderung zeigt dieselbe Suche die alte Trefferzahl",
+      "serie": 2,
+      "gefunden": false,
+      "bemerktDurch": null
+    }
+  ]
+}

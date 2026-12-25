@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { KATALOG } from '../fehler/katalog.ts';
+import { KATALOG, serie } from '../fehler/katalog.ts';
 import { messen, WURZEL } from './playwright.ts';
 
 const { values: opt } = parseArgs({
@@ -19,21 +19,20 @@ const { values: opt } = parseArgs({
   },
 });
 
-const tests = await messen(opt.tests);
-const roteTitel = (variante: string): string[] =>
-  tests.filter((t) => t.variante === variante && !t.bestanden).map((t) => t.titel);
+// Streng: Ein Fehler gilt nur als gefunden, wenn ihn die Tests seines eigenen Tickets bemerken.
+const { ohne, mit } = await messen(opt.tests, (f) => [`${f.ticket}.spec.ts`]);
 
 // 1. Ohne Fehler muss alles grün sein, dreimal hintereinander. Sonst sagt ein roter Test nichts aus.
-if (roteTitel('ohne').length > 0) {
-  console.error('Ohne eingebauten Fehler rot, Auswertung ungültig:', roteTitel('ohne'));
+if (ohne.rot.length > 0) {
+  console.error('Ohne eingebauten Fehler rot, Auswertung ungültig:', ohne.rot);
   process.exit(1);
 }
-const anzahlTests = tests.filter((t) => t.variante === 'ohne').length / 3;
+const anzahlTests = ohne.alle.length / 3;
 
-// 2. Gefunden heisst: Mit diesem einen Fehler wird mindestens ein Test rot.
+// 2. Gefunden heisst: Mit diesem einen Fehler wird ein Test rot.
 const ergebnisse = KATALOG.map((f) => {
-  const rot = roteTitel(f.id);
-  return { ...f, gefunden: rot.length > 0, tests: rot };
+  const bemerktDurch = mit.get(f.id)!.rot[0] ?? null;
+  return { ...f, serie: serie(f.id), gefunden: bemerktDurch !== null, bemerktDurch };
 });
 
 // 3. Tabelle und Rohdaten schreiben.
@@ -46,18 +45,21 @@ const tabelle = [
   `**${gefunden} von ${ergebnisse.length} eingebauten Fehlern gefunden, ${ergebnisse.length - gefunden} übersehen.** ` +
     `${anzahlTests} Tests, ohne eingebauten Fehler dreimal vollständig grün.`,
   '',
-  zeile('Ticket', 'Gefunden', 'Übersehen'),
-  '|---|---|---|',
+  zeile('Ticket', 'Serie 1 gefunden', 'Serie 2 gefunden', 'Übersehen'),
+  '|---|---|---|---|',
   ...tickets.map((t) => {
     const eigene = ergebnisse.filter((e) => e.ticket === t);
-    const treffer = eigene.filter((e) => e.gefunden).length;
-    return zeile(t, treffer, eigene.length - treffer);
+    const anteil = (nr: number): string => {
+      const teil = eigene.filter((e) => e.serie === nr);
+      return `${teil.filter((e) => e.gefunden).length} von ${teil.length}`;
+    };
+    return zeile(t, anteil(1), anteil(2), eigene.filter((e) => !e.gefunden).map((e) => e.id).join(', ') || '–');
   }),
   '',
-  zeile('Fehler', 'Ticket, Regel', 'Beschreibung', 'Ergebnis', 'Rote Tests'),
+  zeile('Fehler', 'Ticket, Regel', 'Beschreibung', 'Ergebnis', 'Zuerst bemerkt durch'),
   '|---|---|---|---|---|',
   ...ergebnisse.map((e) =>
-    zeile(e.id, `${e.ticket} ${e.regel}`, e.beschreibung, e.gefunden ? 'gefunden' : '**übersehen**', e.tests.length)),
+    zeile(e.id, `${e.ticket} ${e.regel}`, e.beschreibung, e.gefunden ? 'gefunden' : '**übersehen**', e.bemerktDurch?.replaceAll('|', '/') ?? '')),
   '',
 ].join('\n');
 const daten = `${JSON.stringify({ name: opt.name, tests: anzahlTests, gefunden, gesamt: ergebnisse.length, ergebnisse }, null, 2)}\n`;
